@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>PARA: ARI</title>
+<style>
+:root{
+  --accent1: #ff9a9e;
+  --accent2: #fad0c4;
+  --accent3: #a1c4fd;
+  --text: #333;
+  --card-bg: rgba(255,255,255,0.85);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter, "Arial", sans-serif;
+  color:var(--text);
+  min-height:100vh;
+  background: linear-gradient(120deg,#fbf8ff,#f6fff9,#fff8f5);
+  background-size: 600% 600%;
+  animation: bgMove 25s ease infinite;
+  -webkit-font-smoothing:antialiased;
+}
+@keyframes bgMove {
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+.wrap{
+  max-width:980px;
+  margin: 20px auto;
+  padding: 20px;
+  display:grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+header{
+  text-align:center;
+  padding: 18px 12px;
+}
+header h1{
+  margin:0;
+  font-size: 2.1rem;
+  color: #6a5acd;
+}
+header p{margin:6px 0 0; color:#666}
+.card{
+  background: var(--card-bg);
+  border-radius:14px;
+  padding:18px;
+  box-shadow: 0 8px 24px rgba(30,30,50,0.08);
+}
+#sectionVerses { text-align:center; }
+#verse { font-size:1.05rem; color:#2f5582; margin: 12px auto; max-width:760px; }
+#ref { font-size:0.9rem; color:#6a6a6a; margin-bottom:8px; }
+#quote { font-size:1rem; color:#444; margin: 8px auto; max-width:760px; }
+.emotion-row{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:10px;
+  margin-top:12px;
+}
+.btn {
+  border:0;
+  border-radius:999px;
+  padding:10px 18px;
+  font-weight:600;
+  cursor:pointer;
+  box-shadow: 0 6px 18px rgba(20,20,40,0.08);
+  transition: transform .16s ease, box-shadow .16s ease;
+  background: linear-gradient(45deg,var(--accent1),var(--accent2));
+  color: #fff;
+  min-width:110px;
+  text-align:center;
+}
+.btn:active{ transform: translateY(1px); }
+.btn.secondary { background: linear-gradient(45deg,var(--accent3),#c2e9fb); color:#123; }
+hr{ border:0; height:1px; background:linear-gradient(90deg, rgba(0,0,0,0.06), rgba(0,0,0,0.02)); margin:6px 0 18px; }
+#sectionInput p{ margin:8px 0 12px; font-size:1rem; text-align:center; color:#444; }
+#inputWrap{ display:flex; justify-content:center; }
+textarea#inputText{
+  width:100%;
+  max-width:760px;
+  height:120px;
+  padding:14px;
+  border-radius:12px;
+  border:2px solid rgba(106,90,205,0.18);
+  resize:vertical;
+  font-size:1rem;
+  background:rgba(255,255,255,0.95);
+  color:#222;
+}
+#response{
+  margin-top:14px;
+  font-size:1.02rem;
+  color:#176e48;
+  text-align:center;
+  min-height:48px;
+}
+.heart{ position:fixed; pointer-events:none; width:18px; height:18px; transform:rotate(45deg); background:pink; opacity:0.85; }
+.heart::before,.heart::after{ content:""; position:absolute; background:pink; border-radius:50%; width:18px; height:18px; }
+.heart::before{ top:-9px; left:0; }
+.heart::after{ left:9px; top:0; }
+#letter{
+  position:fixed;
+  bottom:10px;
+  right:20px;
+  width:80px;
+  height:80px;
+  background:#f9c2d1;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  font-weight:bold;
+  color:#6a1b4d;
+  box-shadow:0 4px 12px rgba(0,0,0,0.2);
+  z-index:200;
+}
+#letterMessage{
+  position:fixed;
+  bottom:100px;
+  right:20px;
+  max-width:250px;
+  background:#fff0f5;
+  padding:14px;
+  border-radius:12px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.2);
+  display:none;
+  text-align:center;
+  font-weight:bold;
+  color:#6a1b4d;
+}
+@media (min-width:800px){
+  .wrap{ grid-template-columns: 1fr; }
+  header h1 { font-size:2.6rem; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>TU LUGAR SEGURO</h1>
+    <p>Un espacio para respirar, orar y recordar que no estás sola.
+        Recuerda leer su palabra y orar
+    </p>
+  </header>
+
+  <section id="sectionVerses" class="card">
+    <div id="verse">Pulsa una emoción o "Palabras para ti" para recibir un versículo y una frase.</div>
+    <div id="ref"></div>
+    <div id="quote"></div>
+
+    <div class="controls">
+      <button class="btn" id="generalBtn">Palabras para ti</button>
+    </div>
+
+    <hr>
+    <div class="emotion-row">
+      <button class="btn" data-em="felicidad">Felicidad</button>
+      <button class="btn" data-em="tristeza">Tristeza</button>
+      <button class="btn" data-em="angustia">Angustia</button>
+      <button class="btn" data-em="enojo">Enojo</button>
+      <button class="btn" data-em="gratitud">Gratitud</button>
+      <button class="btn" data-em="esperanza">Esperanza</button>
+      <button class="btn" data-em="amor">Amor</button>
+      <button class="btn" data-em="motivacion">Motivación</button>
+    </div>
+  </section>
+
+  <section id="sectionInput" class="card">
+    <p>Escribe lo que sientes Arii Recibirás un mensaje especial para TI.</p>
+    <div id="inputWrap">
+      <textarea id="inputText" placeholder="Escribe aquí..."></textarea>
+    </div>
+    <div style="text-align:center;margin-top:12px;">
+      <button class="btn" id="sendBtn">Enviar</button>
+    </div>
+    <div id="response"></div>
+  </section>
+</div>
+
+<div id="letter">💌</div>
+<div id="letterMessage">TQM Ari 🤍<br>ATT. Mag</div>
+
+<script>
+const data={
+  general:{
+    verses:[
+      {text:"Porque yo sé los planes que tengo para ustedes —afirma el Señor—, planes de bienestar y no de calamidad, a fin de darles un futuro y una esperanza.", ref:"Jeremías 29:11"},
+      {text:"Todo lo puedo en Cristo que me fortalece.", ref:"Filipenses 4:13"},
+      {text:"El Señor es mi pastor; nada me faltará.", ref:"Salmo 23:1"},
+      {text:"Cercano está Jehová a los quebrantados de corazón; y salva a los contritos de espíritu.", ref:"Salmo 34:18"},
+      {text:"No temas, porque yo estoy contigo; no desmayes, porque yo soy tu Dios.", ref:"Isaías 41:10"},
+      {text:"El que habita al abrigo del Altísimo morará bajo la sombra del Omnipotente.", ref:"Salmo 91:1"},
+      {text:"Dios es nuestro refugio y fortaleza, pronto auxilio en las tribulaciones.", ref:"Salmo 46:1"},
+      {text:"El Señor cumplirá su propósito en mí.", ref:"Salmo 138:8"},
+      {text:"Confía en el Señor de todo corazón y no te apoyes en tu propia prudencia.", ref:"Proverbios 3:5"},
+      {text:"Alegraos siempre en el Señor; otra vez digo: ¡Alegraos!", ref:"Filipenses 4:4"}
+    ],
+    quotes:[
+      "Respira. Estás donde debes estar en este momento. Dios está contigo.",
+      "Eres valiosa. Tu vida tiene propósito y esperanza.",
+      "Cuando todo pesa, recuerda: un paso pequeño también es avance.",
+      "No estás sola; hay alguien que escucha tus oraciones ahora mismo.",
+      "Permítete descansar, un día a la vez.",
+      "Recuerda: tu corazón es fuerte y puede superar cualquier tempestad.",
+      "Cada día es una nueva oportunidad de bendición.",
+      "Nunca subestimes el poder de una oración sincera.",
+      "Confía, incluso cuando no entiendas el camino.",
+      "La paz viene cuando entregas tus cargas a Dios."
+    ]
+  },
+  felicidad:{
+    verses:[
+      {text:"Estad siempre gozosos.", ref:"1 Tesalonicenses 5:16"},
+      {text:"El gozo del Señor es vuestra fortaleza.", ref:"Nehemías 8:10"},
+      {text:"Este es el día que hizo Jehová; nos gozaremos y alegraremos en él.", ref:"Salmo 118:24"},
+      {text:"El corazón alegre hermosea el rostro.", ref:"Proverbios 15:13"},
+      {text:"El gozo del corazón prolonga los días.", ref:"Proverbios 14:30"},
+      {text:"El que siembra con lágrimas, con regocijo segará.", ref:"Salmo 126:5"},
+      {text:"Regocijaos en el Señor siempre.", ref:"Filipenses 4:4"},
+      {text:"El gozo del Señor es nuestra fuerza.", ref:"Nehemías 8:10"},
+      {text:"Alegraos y regocijaos en todo momento.", ref:"1 Tesalonicenses 5:16"},
+      {text:"El Señor te llenará de alegría y paz.", ref:"Romanos 15:13"}
+    ],
+    quotes:[
+      "Celebra las pequeñas victorias, tu sonrisa es un regalo.",
+      "Tu alegría ilumina a quienes te rodean.",
+      "Sigue agradeciendo; la gratitud abre puertas al gozo.",
+      "Hoy es un día para sonreír y agradecer.",
+      "Cada sonrisa tuya es una bendición.",
+      "La felicidad se encuentra en las pequeñas cosas.",
+      "Permítete disfrutar el momento.",
+      "La alegría compartida se multiplica.",
+      "Siente la felicidad en tu corazón.",
+      "Que tu luz interior brille hoy y siempre."
+    ]
+  },
+  tristeza:{
+    verses:[
+      {text:"El Señor está cerca de los quebrantados de corazón; y salva a los contritos de espíritu.", ref:"Salmo 34:18"},
+      {text:"Echa sobre Jehová tu carga, y él te sustentará.", ref:"Salmo 55:22"},
+      {text:"Venid a mí todos los que estáis trabajados y cargados, y yo os haré descansar.", ref:"Mateo 11:28"},
+      {text:"El Señor consuela a los que lloran.", ref:"2 Corintios 1:4"},
+      {text:"Bienaventurados los que lloran, porque serán consolados.", ref:"Mateo 5:4"},
+      {text:"El consuelo de Dios es nuestro refugio.", ref:"Salmo 94:19"},
+      {text:"Él sana a los quebrantados de corazón.", ref:"Salmo 147:3"},
+      {text:"Dios está contigo en la tristeza.", ref:"Isaías 41:10"},
+      {text:"El Señor conoce nuestras lágrimas.", ref:"Salmo 56:8"},
+      {text:"Él enjugará toda lágrima de tus ojos.", ref:"Apocalipsis 21:4"}
+    ],
+    quotes:[
+      "Está bien sentir dolor; permite que Dios te consuele paso a paso.",
+      "Tu llanto no es en vano; hay esperanza después del dolor.",
+      "Cuando la noche parezca larga, recuerda: la luz vuelve a aparecer.",
+      "Permítete sentir y sanar.",
+      "Cada lágrima es una semilla de fortaleza.",
+      "Dios camina contigo en tus momentos difíciles.",
+      "El tiempo de tristeza también termina.",
+      "Confía en que vendrán días mejores.",
+      "Tu corazón será restaurado.",
+      "La esperanza brilla incluso en la oscuridad."
+    ]
+  },
+  angustia:{
+    verses:[
+      {text:"No temas, porque yo estoy contigo; no te desalientes, porque yo soy tu Dios.", ref:"Isaías 41:10"},
+      {text:"Echa sobre él toda tu ansiedad, porque él tiene cuidado de vosotros.", ref:"1 Pedro 5:7"},
+      {text:"El que habita al abrigo del Altísimo morará bajo la sombra del Omnipotente.", ref:"Salmo 91:1"},
+      {text:"Jehová es mi luz y mi salvación; ¿de quién temeré?", ref:"Salmo 27:1"},
+      {text:"En el día de la angustia te guardará.", ref:"Salmo 37:39"},
+      {text:"El Señor te fortalece y ayuda.", ref:"Isaías 41:13"},
+      {text:"No temas, yo soy tu Dios.", ref:"Isaías 43:1"},
+      {text:"Dios es nuestro refugio y fortaleza.", ref:"Salmo 46:1"},
+      {text:"Él calma la tormenta de tu corazón.", ref:"Salmo 107:29"},
+      {text:"Su paz sobrepasa todo entendimiento.", ref:"Filipenses 4:7"}
+    ],
+    quotes:[
+      "Haz una respiración profunda; su paz puede calmar lo que te agobia.",
+      "Toma un momento, ora y deja que Dios te sostenga ahora.",
+      "Recuerda: una emoción no te define; es pasajera.",
+      "Confía en que todo pasará.",
+      "La calma viene después de la tormenta.",
+      "Dios tiene el control de todo.",
+      "No estás sola en tus dificultades.",
+      "Permite que la paz de Dios llene tu corazón.",
+      "Cada momento difícil tiene un propósito.",
+      "Su luz siempre llega después de la oscuridad."
+    ]
+  },
+  enojo:{
+    verses:[
+      {text:"Estad más bien llenos del Espíritu... con toda humildad y mansedumbre, soportándoos con paciencia los unos a los otros.", ref:"Efesios 4:2"},
+      {text:"Airaos, y no pequéis; no se ponga el sol sobre vuestro enojo.", ref:"Efesios 4:26"},
+      {text:"El necio da rienda suelta a toda su ira, mas el sabio al fin la reprime.", ref:"Proverbios 29:11"},
+      {text:"No paguéis a nadie mal por mal.", ref:"Romanos 12:17"},
+      {text:"Sed benignos unos con otros, misericordiosos.", ref:"Efesios 4:32"},
+      {text:"No os venguéis vosotros mismos.", ref:"Romanos 12:19"},
+      {text:"El que es lento para la ira es grande de entendimiento.", ref:"Proverbios 14:29"},
+      {text:"La paciencia produce carácter.", ref:"Romanos 5:4"},
+      {text:"El que perdona, encuentra paz.", ref:"Colosenses 3:13"},
+      {text:"Apacienta tu corazón con amor, no con ira.", ref:"Efesios 4:31-32"}
+    ],
+    quotes:[
+      "Respira y cuenta hasta diez. Tu calma es más fuerte que la reacción rápida.",
+      "El perdón no es olvidar, es liberar tu corazón.",
+      "Dale tiempo al corazón para serenarse; la paz trae mejores respuestas.",
+      "No dejes que el enojo domine tu día.",
+      "La paciencia es más poderosa que la reacción inmediata.",
+      "Respira profundo y deja ir lo que te hiere.",
+      "La serenidad comienza dentro de ti.",
+      "El amor vence al enojo.",
+      "Cada momento de calma fortalece tu espíritu.",
+      "La paz interior es tu mayor victoria."
+    ]
+  },
+  gratitud:{
+    verses:[
+      {text:"Dad gracias en todo, porque esta es la voluntad de Dios para con vosotros en Cristo Jesús.", ref:"1 Tesalonicenses 5:18"},
+      {text:"Entrad por sus puertas con acción de gracias, por sus atrios con alabanza.", ref:"Salmo 100:4"},
+      {text:"Bendice, alma mía, al Señor, y no olvides ninguno de sus beneficios.", ref:"Salmo 103:2"},
+      {text:"Demos gracias al Señor, porque es bueno; su misericordia es eterna.", ref:"Salmo 136:1"},
+      {text:"Ofreced sacrificio de acción de gracias.", ref:"Salmo 116:17"},
+      {text:"Alabad al Señor con corazón agradecido.", ref:"Salmo 95:2"},
+      {text:"Alegraos siempre y dad gracias en todo.", ref:"1 Tesalonicenses 5:16-18"},
+      {text:"Sea vuestra adoración acompañada de gratitud.", ref:"Colosenses 3:17"},
+      {text:"Nunca olvides dar gracias por lo que tienes.", ref:"Efesios 5:20"},
+      {text:"El corazón agradecido se llena de paz.", ref:"Filipenses 4:6"}
+    ],
+    quotes:[
+      "Hoy hay motivos —aunque pequeños— para dar gracias. Busca uno ahora.",
+      "La gratitud transforma lo que tenemos en suficiente.",
+      "Agradecer cambia el corazón y abre puertas de paz.",
+      "Cada día es una oportunidad para agradecer.",
+      "La gratitud multiplica la felicidad.",
+      "Recuerda las bendiciones, incluso las más pequeñas.",
+      "Un corazón agradecido encuentra alegría.",
+      "La paz llega con la acción de gracias.",
+      "Agradecer fortalece la esperanza.",
+      "Dar gracias abre el camino a nuevas bendiciones."
+    ]
+  },
+  esperanza:{
+    verses:[
+      {text:"Porque tengo por mí pensamientos de paz, y no de mal, para daros un porvenir y una esperanza.", ref:"Jeremías 29:11"},
+      {text:"Los que esperan a Jehová, tendrán nuevas fuerzas.", ref:"Isaías 40:31"},
+      {text:"El Señor es nuestra esperanza.", ref:"Salmo 71:5"},
+      {text:"No desmayes, porque hay esperanza en el Señor.", ref:"Romanos 15:13"},
+      {text:"Esperanza que no defrauda.", ref:"Romanos 5:5"},
+      {text:"Mantén la esperanza y confía en Dios.", ref:"Salmo 33:18"},
+      {text:"Confía en el Señor siempre.", ref:"Proverbios 3:5"},
+      {text:"Jehová es fiel, nuestra esperanza está en Él.", ref:"Lamentaciones 3:24"},
+      {text:"El Señor es nuestra luz y esperanza.", ref:"Salmo 27:1"},
+      {text:"El que espera en Jehová renueva sus fuerzas.", ref:"Isaías 40:31"}
+    ],
+    quotes:[
+      "Mantén la vista en el mañana; Dios obra en lo invisible.",
+      "Aunque hoy no veas el camino, la esperanza camina contigo.",
+      "Una semilla de fe puede florecer en un nuevo comienzo.",
+      "Confía, lo mejor está por venir.",
+      "La esperanza es luz en la oscuridad.",
+      "Nunca pierdas la fe en días mejores.",
+      "El mañana trae nuevas oportunidades.",
+      "Dios tiene planes hermosos para ti.",
+      "La paciencia y la fe generan esperanza.",
+      "Sigue creyendo, incluso en momentos difíciles."
+    ]
+  },
+  amor:{
+    verses:[
+      {text:"Dios es amor; y el que permanece en amor, permanece en Dios, y Dios en él.", ref:"1 Juan 4:16"},
+      {text:"Nos amó primero.", ref:"1 Juan 4:19"},
+      {text:"Sobre todo, vestíos de amor, que es el vínculo perfecto.", ref:"Colosenses 3:14"},
+      {text:"Ama a tu prójimo como a ti mismo.", ref:"Mateo 22:39"},
+      {text:"El amor cubre multitud de pecados.", ref:"1 Pedro 4:8"},
+      {text:"El amor es paciente, es bondadoso.", ref:"1 Corintios 13:4"},
+      {text:"El que no ama, no ha conocido a Dios.", ref:"1 Juan 4:8"},
+      {text:"El amor nunca deja de ser.", ref:"1 Corintios 13:8"},
+      {text:"Sed siempre amables y amorosos.", ref:"Efesios 4:32"},
+      {text:"El amor es el mayor mandamiento.", ref:"Juan 13:34"}
+    ],
+    quotes:[
+      "Eres profundamente amada, tal como eres.",
+      "Permítete recibir cariño y calma hoy.",
+      "El amor de Dios te abraza en cada instante.",
+      "Ama y serás amado.",
+      "El corazón abierto recibe bendiciones.",
+      "El amor transforma cualquier situación.",
+      "Cada acto de amor es un regalo.",
+      "Ama sin miedo ni reservas.",
+      "El amor verdadero se refleja en acciones.",
+      "Dios te ama y nunca te abandona."
+    ]
+  },
+  motivacion:{
+    verses:[
+      {text:"Esfuérzate y sé valiente. No temas ni te desanimes.", ref:"Josué 1:9"},
+      {text:"Confía en el Señor con todo tu corazón, y no te apoyes en tu propia prudencia.", ref:"Proverbios 3:5"},
+      {text:"Todo lo puedo en Cristo que me fortalece.", ref:"Filipenses 4:13"},
+      {text:"Sé fuerte y valiente, no temas.", ref:"1 Crónicas 28:20"},
+      {text:"El Señor es mi luz y salvación; ¿de quién temeré?", ref:"Salmo 27:1"},
+      {text:"Fortaleza y valor son regalos de Dios.", ref:"2 Timoteo 1:7"},
+      {text:"No te desalientes, Dios está contigo.", ref:"Isaías 41:10"},
+      {text:"El que persevera, alcanzará la victoria.", ref:"Gálatas 6:9"},
+      {text:"Confía en Dios y sigue adelante.", ref:"Salmo 37:5"},
+      {text:"Dios te da poder y dirección.", ref:"2 Corintios 12:9"}
+    ],
+    quotes:[
+      "Un paso firme hoy es victoria para mañana.",
+      "Dios te puso habilidades únicas; sigue avanzando.",
+      "Levántate con fe: lo que hoy parece pequeño será grande con el tiempo.",
+      "No te detengas, cada esfuerzo cuenta.",
+      "La perseverancia trae recompensas.",
+      "Confía en ti y en Dios.",
+      "Cada reto es una oportunidad.",
+      "El éxito viene a los que persisten.",
+      "Sigue adelante con valentía.",
+      "Tu esfuerzo hoy será tu orgullo mañana."
+    ]
+  }
+};
+
+// Shufflers y funciones para mostrar versos y quotes
+function createShuffler(arr){
+  let pool = arr.slice();
+  function shuffle(a){
+    for(let i=a.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+  }
+  shuffle(pool);
+  return function next(){
+    if(pool.length===0){ pool = arr.slice(); shuffle(pool); }
+    return pool.pop();
+  };
+}
+const shufflers={};
+for(const key of Object.keys(data)){
+  shufflers[key]={ verse:createShuffler(data[key].verses), quote:createShuffler(data[key].quotes) };
+}
+function setVerseAndQuote(em){
+  const v=shufflers[em].verse();
+  const q=shufflers[em].quote();
+  document.getElementById('verse').innerText=`"${v.text}"`;
+  document.getElementById('ref').innerText=`— ${v.ref}`;
+  document.getElementById('quote').innerText=`"${q}"`;
+}
+
+// Interactividad
+const generalBtn=document.getElementById('generalBtn');
+const sendBtn=document.getElementById('sendBtn');
+const inputText=document.getElementById('inputText');
+const response=document.getElementById('response');
+
+generalBtn.addEventListener('click',()=>{ setVerseAndQuote('general'); });
+
+document.querySelectorAll('.emotion-row .btn').forEach(btn=>{
+  btn.addEventListener('click',e=>{
+    const em=e.currentTarget.getAttribute('data-em');
+    if(!data[em]) return;
+    setVerseAndQuote(em);
+  });
+});
+
+// Detecta emoción por palabras clave
+const keywords={
+  tristeza:['triste','tristeza','llor','llorando','sollozo','deprimido','deprimida','abatid'],
+  angustia:['angusti','ansiedad','ansioso','miedo','aterror','nervios','panic'],
+  felicidad:['feliz','alegr','content','alegría','alegre','sonrisa'],
+  enojo:['enojo','enojado','furia','rabia','molest'],
+  gratitud:['gracias','bendición','agrade','bendito'],
+  esperanza:['esperanz','esperar','fe','confía'],
+  amor:['amor','querer','cariño','te amo','amada'],
+  motivacion:['fuerza','valiente','animo','ánimo','adelante','seguir']
+};
+function detectEmotionFromText(text){
+  const t=text.toLowerCase();
+  for(const em of Object.keys(keywords)){
+    for(const kw of keywords[em]){
+      if(t.includes(kw)) return em;
+    }
+  }
+  return null;
+}
+sendBtn.addEventListener('click',()=>{
+  const txt=inputText.value.trim();
+  if(!txt){ alert('Por favor, escribe algo.'); return; }
+  let em=detectEmotionFromText(txt);
+  if(!em) em='general';
+  const v=shufflers[em].verse();
+  const q=shufflers[em].quote();
+  response.innerHTML=`<strong>Gracias por compartir.</strong><br>"${v.text}" — ${v.ref}<br><em>"${q}"</em>`;
+  inputText.value='';
+});
+
+// Corazones cayendo
+function spawnHearts(n=5){
+  for(let i=0;i<n;i++){
+    const h=document.createElement('div');
+    h.className='heart';
+    h.style.left=Math.random()*window.innerWidth+'px';
+    h.style.top='-20px';
+    h.style.opacity=Math.random()*0.7+0.3;
+    h.style.transform=`rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(h);
+    let speed=1+Math.random()*2;
+    let drift=(Math.random()-0.5)*2;
+    function fall(){
+      let top=parseFloat(h.style.top);
+      top+=speed;
+      let left=parseFloat(h.style.left);
+      left+=drift;
+      h.style.top=top+'px';
+      h.style.left=left+'px';
+      if(top>window.innerHeight){ h.remove(); return; }
+      requestAnimationFrame(fall);
+    }
+    fall();
+  }
+}
+setInterval(()=>spawnHearts(3),800);
+
+// Cartita
+const letter=document.getElementById('letter');
+const letterMessage=document.getElementById('letterMessage');
+letter.addEventListener('click',()=>{
+  letterMessage.style.display=letterMessage.style.display==='none'?'block':'none';
+});
+</script>
+</body>
+</html>
